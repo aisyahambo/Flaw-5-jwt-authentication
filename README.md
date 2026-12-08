@@ -1,55 +1,37 @@
 Flaw 5 – Broken JWT Authentication
-TTTN3133 Secure Programming · Case Study 8 – DeepDetect AI
-Prepared by: Aisyah binti Ambo (A211588)
-Project Description
-This project demonstrates a broken JSON Web Token (JWT) authentication flaw and
-its mitigation. It compares a vulnerable gateway that reads a token's claims
-without verifying its signature — and so accepts a forged token signed with the
-`alg:none` algorithm — with a secure gateway that verifies the signature and
-pins the algorithm, rejecting forged tokens. The vulnerable version also stores
-the signing secret hardcoded in the source.
-Technologies Used
-Python 3
-Flask (web framework)
-PyJWT (JWT library)
+Case Study 8: DeepDetect AI
+1. Project Description
+
+This project demonstrates a Broken JWT Authentication vulnerability and its mitigation using Python and Flask.
+The project compares two implementations:
+
+vulnerable.py – Reads the token's claims without verifying its signature, which allows a forged alg:none token to be accepted. The signing secret is also hardcoded.
+secure.py – Verifies the token's signature and pins the algorithm to HS256, rejecting forged tokens. The secret is loaded from an environment variable.
+2. Technologies Used
+Python
+Flask
+PyJWT
+JWT (JSON Web Token)
 Visual Studio Code
-Project Structure
-```
+3. Project Structure
 flaw5-jwt/
 ├── flaw5_jwt/
-│   ├── vulnerable.py     # reads the token WITHOUT verifying the signature
-│   └── secure.py         # verifies the signature and pins HS256
-├── requirements.txt      # Python dependencies
+│   ├── vulnerable.py
+│   └── secure.py
+├── requirements.txt
 └── README.md
-```
-Demonstration
-Run the vulnerable gateway and forge an admin token with `alg:none`.
-Send the forged token to the vulnerable gateway — it is accepted and returns
-`role: admin`, even though the attacker never logged in or knew the secret.
-Run the secure gateway and send the same forged token — it is rejected with
-`401 Invalid token`.
-Compare the results: the vulnerable version trusts the forged token, the
-secure version refuses it.
-How to run
-```bash
-pip install -r requirements.txt
-cd flaw5_jwt
-python vulnerable.py
-```
-In a second terminal, forge a token and send it:
-```bash
-python -c "import jwt;print(jwt.encode({'sub':'attacker','role':'admin'},'',algorithm='none'))"
-curl -X POST http://127.0.0.1:5000/api/v1/gateway/whoami -H "Authorization: Bearer <TOKEN>"
-```
-Then stop the vulnerable app (Ctrl+C), run `python secure.py`, and send the same
-token again — it now returns 401.
-Mitigation
-Verify the token's signature and explicitly pin the algorithm
-(`jwt.decode(token, secret, algorithms=["HS256"])`), so a token with `alg:none`
-is rejected. Load the signing secret from an environment variable instead of
-hardcoding it in the source, so it cannot leak through the repository.
-Purpose
-This demonstration shows why a server must verify a token's signature and control
-which algorithms it accepts, and why secrets must never be hardcoded — otherwise
-an attacker can impersonate any user, including an administrator, without
-credentials.
+4. Demonstration
+
+The demonstration includes:
+
+Forging an admin token signed with the alg:none algorithm.
+Demonstrating authentication bypass using the vulnerable implementation.
+Testing the same token using the secure implementation.
+Comparing the results between both implementations.
+5. Mitigation
+
+Signature verification with a pinned algorithm (algorithms=["HS256"]) is used to prevent authentication bypass by rejecting unsigned tokens, and the signing secret is loaded from an environment variable instead of being hardcoded.
+
+6. Purpose
+
+This project demonstrates the importance of verifying token signatures and controlling accepted algorithms, and of never hardcoding secrets, to protect applications against authentication bypass attacks.
